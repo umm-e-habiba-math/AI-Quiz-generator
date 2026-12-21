@@ -1,26 +1,23 @@
+
 import os
 import json
 import streamlit as st
 from groq import Groq
-from dotenv import load_dotenv
-
-# Load environment variables from a .env file if present
-load_dotenv()
 
 # Page configuration
 st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="centered")
 st.title("🧠 AI Quiz Generator")
 st.caption("Powered by Groq (`openai/gpt-oss-120b`)")
 
-# Sidebar for API Key & Quiz Settings
+# Load API key automatically from Streamlit Secrets or environment variables
+try:
+    api_key = st.secrets["GROQ_API_KEY"]
+except (FileNotFoundError, KeyError):
+    api_key = os.getenv("GROQ_API_KEY", "")
+
+# Sidebar for Quiz Settings only
 with st.sidebar:
     st.header("⚙️ Settings")
-    api_key = st.text_input(
-        "Groq API Key",
-        type="password",
-        value=os.getenv("GROQ_API_KEY", ""),
-        help="Get your free API key from console.groq.com",
-    )
     num_questions = st.slider("Number of Questions", min_value=3, max_value=10, value=5)
     difficulty = st.selectbox("Difficulty Level", ["Easy", "Medium", "Hard"], index=1)
 
@@ -69,7 +66,7 @@ topic = st.text_input("Enter a quiz topic:", placeholder="e.g., Python Decorator
 
 if st.button("Generate Quiz", type="primary"):
     if not api_key:
-        st.error("Please enter your Groq API Key in the sidebar.")
+        st.error("API key not found. Please add GROQ_API_KEY in your Streamlit Cloud App Settings -> Secrets.")
     elif not topic.strip():
         st.warning("Please enter a topic first.")
     else:
